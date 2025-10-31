@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Inventory System</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter Font --><style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+            background-image: url('https://cdn.pixabay.com/photo/2021/08/18/19/26/background-6556413_1280.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        /* Custom styles for better table visibility and form design */
+        .input-field {
+            @apply w-full p-2 border border-blue-700 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150;
+        }
+        /* Optimized content-overlay: slightly more transparent, softer shadow */
+        .content-overlay {
+            background-color: rgba(0, 170, 255, 0.68); /* Slightly more transparent */
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05); /* Softer shadow */
+        }
+        /* Adjusted section backgrounds for better blending */
+        section {
+            background-color: rgba(249, 250, 251, 0.7); /* Lighter, slightly transparent gray for sections */
+        }
+        /* Table header background for better blending */
+        thead {
+            background-color: rgba(243, 244, 246, 0.8); /* Slightly transparent gray for table header */
+        }
+    </style>
+    <!-- Configure Tailwind for custom colors/theme --><script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#3b82f6', // Changed to Blue 500
+                        'secondary': '#facc15', // Amber 500
+                        'danger': '#ef4444', // Red 500
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Main Container - Now with content-overlay class --><div class="max-w-6xl mx-auto p-6 sm:p-8 rounded-xl shadow-2xl content-overlay">
+        <header class="mb-8 border-b pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7z" />
+                    <path fill-rule="evenodd" d="M3 8a4 4 0 100 8h14a4 4 0 004-4V7a1 1 0 00-1-1h-6.586l-2-2H5a4 4 0 00-4 4v2zM5 8a2 2 0 110 4h14a2 2 0 110-4H5z" clip-rule="evenodd" />
+                </svg>
+                Inventory Tracker
+            </h1>
+            <!-- Status now reflects Local Storage usage --><p id="app-status" class="text-sm text-gray-600 mt-1">Status: Using Local Storage for persistence</p>
+        </header>
+
+        <!-- Add New Item Form -->
+        <section class="mb-8 p-6 rounded-lg shadow-inner">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Add New Item</h2>
+            <!-- Updated form to use a 5-column grid for inputs and button on desktop -->
+            <form id="addItemForm" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <input type="text" id="itemName" placeholder="Item Name" required class="input-field">
+                <!-- NEW LOCATION INPUT -->
+                <input type="text" id="itemLocation" placeholder="Location (e.g., Aisle 3)" class="input-field">
+                <input type="number" id="itemQuantity" placeholder="Quantity" required min="0" value="1" class="input-field">
+                <input type="number" id="itemPrice" placeholder="Price (optional)" step="0.01" min="0" class="input-field">
+                <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 shadow-md">
+                    Add Item
+                </button>
+            </form>
+        </section>
+
+        <!-- Inventory List --><section>
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Current Inventory</h2>
+
+            <!-- Responsive Table/List Container --><div id="inventoryContainer" class="overflow-x-auto shadow-lg rounded-lg">
+                <!-- Items will be injected here --><p id="loading-message" class="p-6 text-center text-gray-500">Loading inventory data...</p>
+            </div>
+        </section>
+
+        <!-- Lightning Network Donations Section -->
+        <section class="mt-8 p-6 rounded-lg shadow-inner border-t border-gray-200">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-secondary mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                </svg>
+                Support via Lightning Network
+            </h2>
+            <p class="mb-4 text-gray-600 text-sm">Thank you for considering supporting the development of this tracker!</p>
+
+            <div class="space-y-3">
+                <!-- BTC -->
+                <div class="flex items-center p-3 bg-white rounded-lg border border-yellow-300 shadow-sm">
+                    <span class="font-bold text-sm w-16 text-yellow-700">BTC</span>
+                    <input type="text" readonly value="rustycloudz@speed.app" class="flex-grow p-1 text-sm bg-gray-50 border-gray-300 rounded-md ml-4 select-all focus:outline-none">
+                    <button onclick="copyToClipboard('rustycloudz@speed.app')" class="ml-3 text-sm text-primary hover:text-blue-700 font-medium whitespace-nowrap">Copy Address</button>
+                </div>
+                <!-- USDT -->
+                <div class="flex items-center p-3 bg-white rounded-lg border border-green-300 shadow-sm">
+                    <span class="font-bold text-sm w-16 text-green-700">USDT</span>
+                    <input type="text" readonly value="rustycloudzusdt@speed.app" class="flex-grow p-1 text-sm bg-gray-50 border-gray-300 rounded-md ml-4 select-all focus:outline-none">
+                    <button onclick="copyToClipboard('rustycloudzusdt@speed.app')" class="ml-3 text-sm text-primary hover:text-blue-700 font-medium whitespace-nowrap">Copy Address</button>
+                </div>
+                <!-- USDC -->
+                <div class="flex items-center p-3 bg-white rounded-lg border border-blue-300 shadow-sm">
+                    <span class="font-bold text-sm w-16 text-blue-700">USDC</span>
+                    <input type="text" readonly value="rustycloudzusdc@speed.app" class="flex-grow p-1 text-sm bg-gray-50 border-gray-300 rounded-md ml-4 select-all focus:outline-none">
+                    <button onclick="copyToClipboard('rustycloudzusdc@speed.app')" class="ml-3 text-sm text-primary hover:text-blue-700 font-medium whitespace-nowrap">Copy Address</button>
+                </div>
+            </div>
+
+            <!-- New Wallet Instructions Section -->
+            <div class="mt-6 pt-4 border-t border-gray-200">
+                <h3 class="text-lg font-semibold mb-2 text-gray-800">Don't Have a Lightning Wallet?</h3>
+                <p class="text-sm text-gray-600 mb-3">You can quickly get set up using **Speed.app**:</p>
+                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700 ml-4">
+                    <li><a href="https://www.speed.app" target="_blank" class="text-primary hover:text-blue-700 underline font-medium">Download the Mobile App</a> (for iOS/Android)</li>
+                    <li><a href="https://www.speed.app/web-wallet/" target="_blank" class="text-primary hover:text-blue-700 underline font-medium">Use the Web Wallet</a> (for Desktop)</li>
+                </ul>
+                <p class="mt-4 p-3 bg-yellow-100 border border-yellow-300 rounded-lg text-sm text-yellow-800 font-medium">
+                    **Note:** Use referral code **"BEOLTK"** when signing up to instantly earn **500 satoshis!**
+                </p>
+            </div>
+        </section>
+
+        <!-- Custom Alert Modal (Replaces alert()) --><div id="customAlert" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center z-50 transition-opacity duration-300">
+            <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-95">
+                <h3 id="alertTitle" class="text-lg font-bold mb-2 text-gray-800">Alert</h3>
+                <p id="alertMessage" class="mb-4 text-gray-600"></p>
+                <button id="alertCloseButton" class="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-200">
+                    OK
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Local Storage Script --><script type="module">
+        // Key for storing data in Local Storage
+        const INVENTORY_KEY = 'inventoryItems';
+
+        // --- Utility Functions ---
+
+        /** Displays a custom modal message. */
+        function showAlert(title, message) {
+            document.getElementById('alertTitle').textContent = title;
+            document.getElementById('alertMessage').textContent = message;
+            const alertModal = document.getElementById('customAlert');
+            alertModal.classList.remove('hidden');
+            alertModal.classList.add('flex', 'opacity-0');
+            setTimeout(() => alertModal.classList.remove('opacity-0'), 10); // Fade in
+        }
+        document.getElementById('alertCloseButton').addEventListener('click', () => {
+            const alertModal = document.getElementById('customAlert');
+            alertModal.classList.add('opacity-0');
+            setTimeout(() => alertModal.classList.remove('flex', 'opacity-0'), 300); // Fade out
+        });
+
+        /** Copies text to the clipboard using the older execCommand method for broader iframe compatibility. */
+        function copyToClipboard(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed'; // Avoid scrolling to bottom
+                textarea.style.left = '-9999px'; // Move out of screen
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showAlert("Copied!", `Address copied to clipboard.`);
+            } catch (err) {
+                console.error('Could not copy text: ', err);
+                showAlert("Error", "Could not copy address. Please copy it manually.");
+            }
+        }
+        // Expose to window scope for inline HTML button to access
+        window.copyToClipboard = copyToClipboard;
+
+
+        // Helper to format timestamp (using ISO strings from Local Storage)
+        const formatTimestamp = (timestamp) => {
+            if (!timestamp) return 'N/A';
+            const date = new Date(timestamp);
+            if (isNaN(date.getTime())) return 'Invalid Date';
+            return date.toLocaleString();
+        };
+
+        // --- Local Storage Management ---
+
+        /** Retrieves all items from Local Storage and returns an array. */
+        function getInventory() {
+            const json = localStorage.getItem(INVENTORY_KEY);
+            try {
+                // Ensure data is sorted by lastUpdated descending (newest first)
+                let inventory = json ? JSON.parse(json) : [];
+                return inventory.sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime());
+            } catch(e) {
+                console.error("Error parsing inventory from localStorage", e);
+                return [];
+            }
+        }
+
+        /** Saves the current inventory array to Local Storage and triggers a re-render. */
+        function saveInventory(inventory) {
+            localStorage.setItem(INVENTORY_KEY, JSON.stringify(inventory));
+            renderInventory(inventory);
+        }
+
+        // --- CRUD Operations (Local Storage version) ---
+
+        /** Loads and initially renders items. Acts as the initialization step. */
+        function loadItems() {
+            const inventory = getInventory();
+            renderInventory(inventory);
+        }
+
+        /** Adds a new item to the inventory. Now includes 'location'. */
+        function addItem(name, location, quantity, price) {
+            const inventory = getInventory();
+            try {
+                const newItem = {
+                    // Using crypto.randomUUID() for unique IDs
+                    id: crypto.randomUUID(), 
+                    name: name.trim(),
+                    location: location.trim() || 'Unspecified', // NEW FIELD: Location
+                    quantity: parseInt(quantity, 10),
+                    price: price === '' ? null : parseFloat(price),
+                    lastUpdated: new Date().toISOString(),
+                };
+                inventory.unshift(newItem); // Add to the start
+                saveInventory(inventory);
+                console.log("Item added successfully:", newItem.name);
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                showAlert("Save Error", "Could not add item. Check console for details.");
+            }
+        }
+
+        /** Updates the quantity, price, or location of an existing item. */
+        function updateItem(docId, field, value) {
+            const inventory = getInventory();
+            const itemIndex = inventory.findIndex(item => item.id === docId);
+
+            if (itemIndex !== -1) {
+                let updatedValue;
+
+                if (field === 'quantity') {
+                    updatedValue = parseInt(value, 10);
+                } else if (field === 'price') {
+                    updatedValue = value === '' ? null : parseFloat(value);
+                } else if (field === 'location') { // NEW: Handle location field
+                    updatedValue = value.trim();
+                }
+
+                // Update the item in memory
+                inventory[itemIndex][field] = updatedValue;
+                inventory[itemIndex].lastUpdated = new Date().toISOString();
+
+                saveInventory(inventory);
+            }
+        }
+
+        /** Deletes an item from the inventory. */
+        function deleteItem(docId) {
+            try {
+                const inventory = getInventory();
+                const newInventory = inventory.filter(item => item.id !== docId);
+                saveInventory(newInventory);
+                console.log("Item deleted successfully:", docId);
+            } catch (e) {
+                console.error("Error deleting document: ", e);
+                showAlert("Delete Error", "Could not delete item. Check console for details.");
+            }
+        }
+
+        // --- UI Rendering and Event Handlers ---
+
+        /** Renders the inventory list/table. */
+        function renderInventory(items) {
+            const container = document.getElementById('inventoryContainer');
+            const loadingMessage = document.getElementById('loading-message');
+
+            if (loadingMessage) loadingMessage.remove(); // Remove loading message once data arrives
+
+            if (items.length === 0) {
+                container.innerHTML = '<p class="p-6 text-center text-gray-500">Your inventory is currently empty. Add an item above!</p>';
+                return;
+            }
+
+            // Create the responsive table structure
+            let html = `
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <!-- 1. Name (Desktop) -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider hidden sm:table-cell">Name</th>
+                            <!-- NEW 2. Location (Desktop) -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider hidden sm:table-cell">Location</th>
+                            <!-- 3. Name / Details (Mobile) - Hidden on sm and up -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider sm:hidden">Name / Details</th>
+                            <!-- 4. Quantity (Desktop) - Hidden below sm -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider hidden sm:table-cell">Quantity</th>
+                            <!-- 5. Price (Desktop) - Hidden below sm -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider hidden sm:table-cell">Price</th>
+                            <!-- 6. Last Updated (Desktop) - Hidden below md -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider hidden md:table-cell">Last Updated</th>
+                            <!-- 7. Actions (All) -->
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+            `;
+
+            items.forEach(item => {
+                // Use a combination of table cells (desktop) and list items (mobile)
+                html += `
+                    <tr data-id="${item.id}" class="hover:bg-gray-50">
+                        <!-- 1. Name (Desktop) --><td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 hidden sm:table-cell">${item.name}</td>
+
+                        <!-- NEW 2. Location (Desktop) -->
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 hidden sm:table-cell">
+                            <input type="text" value="${item.location || ''}" data-field="location" data-id="${item.id}" placeholder="N/A" class="w-28 p-1 border border-gray-300 rounded-md">
+                        </td>
+
+                        <!-- 3. Name / Details (Mobile/Hybrid) --><td class="px-6 py-4 text-sm text-gray-900 sm:hidden">
+                            <div class="font-bold">${item.name}</div>
+                            <!-- Mobile Location Input -->
+                            <div class="mt-1 text-xs text-gray-600">
+                                Loc: <input type="text" value="${item.location || ''}" data-field="location" data-id="${item.id}" placeholder="N/A" class="inline-block w-20 p-1 border border-gray-300 rounded-md text-sm">
+                            </div>
+                            <!-- Mobile Quantity Input -->
+                            <div class="mt-1 text-xs text-gray-600">
+                                Qty: <input type="number" value="${item.quantity}" min="0" data-field="quantity" data-id="${item.id}" class="inline-block w-16 p-1 border border-gray-300 rounded-md text-sm text-center">
+                            </div>
+                            <!-- Mobile Price Input -->
+                            <div class="text-xs text-gray-600">
+                                Price: <input type="number" value="${item.price || ''}" step="0.01" min="0" data-field="price" data-id="${item.id}" placeholder="0.00" class="inline-block w-20 p-1 border border-gray-300 rounded-md text-sm text-right">
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">
+                                Updated: ${formatTimestamp(item.lastUpdated)}
+                            </div>
+                        </td>
+
+                        <!-- 4. Quantity (Desktop) --><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 hidden sm:table-cell">
+                            <input type="number" value="${item.quantity}" min="0" data-field="quantity" data-id="${item.id}" class="w-20 p-1 border border-gray-300 rounded-md text-center">
+                        </td>
+
+                        <!-- 5. Price (Desktop) --><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 hidden sm:table-cell">
+                            <input type="number" value="${item.price || ''}" step="0.01" min="0" data-field="price" data-id="${item.id}" placeholder="0.00" class="w-24 p-1 border border-gray-300 rounded-md text-right">
+                        </td>
+
+                        <!-- 6. Last Updated (Desktop) --><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 hidden md:table-cell">
+                            ${formatTimestamp(item.lastUpdated)}
+                        </td>
+
+                        <!-- 7. Actions --><td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="deleteItem('${item.id}')" class="text-danger hover:text-red-700 p-2 rounded-full hover:bg-red-50 transition duration-150">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 10-2 0v6a1 1 0 102 0V8z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+
+            // Attach listeners to input fields for real-time updates
+            container.querySelectorAll('input[data-field]').forEach(input => {
+                // Use 'change' event to update only when the user finishes editing and blurs the field
+                input.addEventListener('change', (e) => {
+                    const docId = e.target.dataset.id;
+                    const field = e.target.dataset.field;
+                    let value = e.target.value;
+
+                    // Input validation (only applies to quantity and price)
+                    if (field === 'quantity' && parseInt(value, 10) < 0) {
+                        e.target.value = 0;
+                        value = 0;
+                    }
+
+                    if (field === 'price') {
+                        let floatValue = parseFloat(value);
+                        if (floatValue < 0 || isNaN(floatValue) && value !== '') {
+                            e.target.value = '';
+                            value = '';
+                            showAlert("Input Error", "Price must be 0 or greater.");
+                            return; // Stop processing if input is invalid
+                        }
+                    }
+
+                    // Location field requires no numeric validation.
+                    updateItem(docId, field, value);
+                });
+            });
+        }
+
+        // Handle Add Item Form submission
+        document.getElementById('addItemForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nameInput = document.getElementById('itemName');
+            const locationInput = document.getElementById('itemLocation'); // NEW
+            const quantityInput = document.getElementById('itemQuantity');
+            const priceInput = document.getElementById('itemPrice');
+
+            const name = nameInput.value;
+            const location = locationInput.value; // NEW
+            const quantity = quantityInput.value;
+            const price = priceInput.value;
+
+            if (name && parseInt(quantity, 10) >= 0) {
+                addItem(name, location, quantity, price); // UPDATED CALL
+                // Reset form fields
+                nameInput.value = '';
+                locationInput.value = ''; // NEW
+                quantityInput.value = 1;
+                priceInput.value = '';
+            } else {
+                showAlert("Input Error", "Please provide a valid item name and quantity (must be 0 or greater).");
+            }
+        });
+
+        // Expose deleteItem globally so it can be called from the inline button
+        window.deleteItem = deleteItem;
+
+        // Start the application by loading data from local storage
+        loadItems();
+
+    </script>
+</body>
+</html>
